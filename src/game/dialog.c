@@ -1637,12 +1637,15 @@ bool sub_4150D0(DialogState* a1, char* a2)
             }
             break;
         case DIALOG_COND_FO:
+            // FIX: The original decompilation had these two branches swapped.
+            // In the retail binary (0x4156BD) `fo 0` passes when the NPC is
+            // NOT a follower of the PC and `fo 1` passes when it is.
             if (value == 0) {
-                if (critter_leader_get(a1->npc_obj) != a1->pc_obj) {
+                if (critter_leader_get(a1->npc_obj) == a1->pc_obj) {
                     return false;
                 }
             } else if (value == 1) {
-                if (critter_leader_get(a1->npc_obj) == a1->pc_obj) {
+                if (critter_leader_get(a1->npc_obj) != a1->pc_obj) {
                     return false;
                 }
             }
