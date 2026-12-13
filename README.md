@@ -81,7 +81,7 @@ Download and copy `arcanum-ce.exe` to your `Arcanum` folder. It serves as a drop
 
 ```console
 $ sudo apt install innoextract
-$ innoextract ~/Downloads/setup_arcanum.exe -I app
+$ innoextract ~/Downloads/setup_arcanum.exe
 $ mv app Arcanum
 ```
 
@@ -100,7 +100,7 @@ $ mv app Arcanum
 
 ```console
 $ brew install innoextract
-$ innoextract ~/Downloads/setup_arcanum.exe -I app
+$ innoextract ~/Downloads/setup_arcanum.exe
 $ mv app /Applications/Arcanum
 ```
 
