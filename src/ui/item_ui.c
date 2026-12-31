@@ -143,7 +143,7 @@ void item_ui_apply(TargetDescriptor* td)
     SkillInvocation skill_invocation;
     int spell_mana_store = 0;
     unsigned int item_flags = 0;
-    int range = -1;
+    bool in_range = true;
     int64_t item_obj;
     char str[1000];
 
@@ -204,23 +204,22 @@ void item_ui_apply(TargetDescriptor* td)
         }
     } else {
         if (spell_mana_store != 0 || (item_flags & OIF_IS_MAGICAL) != 0) {
-            range = magictech_get_range(obj_field_int32_get(item_obj, OBJ_F_ITEM_SPELL_1));
-            if (range < object_dist(pc_obj, td->obj)) {
-                range = -1;
-            }
+            int spell = obj_field_int32_get(item_obj, OBJ_F_ITEM_SPELL_1);
+
+            // Carried items retain their pickup location. Match sub_454700.
+            in_range = (obj_field_int32_get(td->obj, OBJ_F_FLAGS) & OF_INVENTORY) != 0
+                || object_dist(pc_obj, td->obj) <= magictech_get_range(spell);
         }
 
-        // TODO: Too many conditions merged with previous block, probably wrong.
-        if ((spell_mana_store != 0
-                && range != -1
-                && (item_flags & OIF_NO_RANGED_USE) == 0)
-            || ((item_flags & OIF_IS_MAGICAL) == 0
-                && range == -1
-                && (item_flags & OIF_NO_RANGED_USE) == 0)
-            || ((item_flags & OIF_IS_MAGICAL) != 0
-                && range != -1
-                && (item_flags & OIF_NO_RANGED_USE) == 0)) {
+        if (in_range && (item_flags & OIF_NO_RANGED_USE) == 0) {
             item_use_on_obj(pc_obj, item_obj, td->obj);
+            item_ui_deactivate();
+            return;
+        }
+
+        // Left Shift prevents movement and either Shift can redirect the spell
+        // to the player on arrival.
+        if (!in_range && tig_kb_get_modifier(SDL_KMOD_SHIFT)) {
             item_ui_deactivate();
             return;
         }
